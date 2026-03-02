@@ -1,0 +1,88 @@
+# =============================================
+# docker-compose.yml - Nexus RPA Stack
+# =============================================
+
+services:
+  # RPA Worker Service
+  rpa-worker:
+    build:
+      context: .
+      dockerfile: Nexus.Automacao.Pharmas.Worker/Dockerfile
+    container_name: nexus-rpa-worker
+    restart: unless-stopped
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__DefaultConnection=Server=sqlserver;Database=NexusRPA;User Id=sa;Password=${SQL_PASSWORD};TrustServerCertificate=True;
+      - ConnectionStrings__NewsitexConnection=Server=${NEWSITEX_SERVER};Database=Newsitex;User Id=${NEWSITEX_USER};Password=${NEWSITEX_PASSWORD};TrustServerCertificate=True;
+      - Logging__Seq__ServerUrl=http://seq:5341
+      - Worker__Enabled=true
+      - Worker__MaxConcurrentExecutions=3
+      - Screenshots__BasePath=/app/screenshots
+    volumes:
+      - rpa-screenshots:/app/screenshots
+      - rpa-logs:/app/logs
+    depends_on:
+      - sqlserver
+      - seq
+    networks:
+      - nexus-network
+
+  # RPA Minimal API
+  rpa-api:
+    build:
+      context: .
+      dockerfile: Nexus.Automacao.Pharmas.MinimalApi/Dockerfile
+    container_name: nexus-rpa-api
+    restart: unless-stopped
+    ports:
+      - "5200:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__DefaultConnection=Server=sqlserver;Database=NexusRPA;User Id=sa;Password=${SQL_PASSWORD};TrustServerCertificate=True;
+      - ConnectionStrings__NewsitexConnection=Server=${NEWSITEX_SERVER};Database=Newsitex;User Id=${NEWSITEX_USER};Password=${NEWSITEX_PASSWORD};TrustServerCertificate=True;
+      - Logging__Seq__ServerUrl=http://seq:5341
+    depends_on:
+      - sqlserver
+      - seq
+    networks:
+      - nexus-network
+
+  # SQL Server (for local development/testing)
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: nexus-sqlserver
+    restart: unless-stopped
+    ports:
+      - "1433:1433"
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=${SQL_PASSWORD}
+      - MSSQL_PID=Developer
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+    networks:
+      - nexus-network
+
+  # Seq for structured logging
+  seq:
+    image: datalust/seq:latest
+    container_name: nexus-seq
+    restart: unless-stopped
+    ports:
+      - "5341:80"
+    environment:
+      - ACCEPT_EULA=Y
+    volumes:
+      - seq-data:/data
+    networks:
+      - nexus-network
+
+volumes:
+  rpa-screenshots:
+  rpa-logs:
+  sqlserver-data:
+  seq-data:
+
+networks:
+  nexus-network:
+    driver: bridge

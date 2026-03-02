@@ -1,0 +1,44 @@
+-- =============================================
+-- TB_AGENDAMENTO_ITEM - Itens/NFes por solicitacao
+-- =============================================
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'TB_AGENDAMENTO_ITEM')
+BEGIN
+    CREATE TABLE TB_AGENDAMENTO_ITEM (
+        COD_AGENDAMENTO_ITEM        BIGINT IDENTITY(1,1) NOT NULL,
+        COD_AGENDAMENTO_SOLICITACAO BIGINT NOT NULL,
+
+        -- Dados da NFe
+        DS_CHAVE_NFE                NVARCHAR(50) NOT NULL,
+        DS_DANFE                    NVARCHAR(50) NULL,
+        DS_SERIE                    NVARCHAR(10) NULL,
+        NR_NUMERO_NFE               INT NULL,
+        VL_TOTAL_NFE                DECIMAL(18,2) NULL,
+        DT_EMISSAO_NFE              DATETIME2 NULL,
+
+        -- Detalhes do item
+        NR_VOLUMES                  INT NULL,
+        VL_PESO_BRUTO               DECIMAL(18,4) NULL,
+        DS_NATUREZA_OPERACAO        NVARCHAR(200) NULL,
+        DS_FORNECEDOR               NVARCHAR(200) NULL,
+        DS_PEDIDO                   NVARCHAR(100) NULL,
+
+        -- Status do processamento
+        FL_PROCESSADO               BIT NOT NULL DEFAULT 0,
+        DS_RESULTADO                NVARCHAR(500) NULL,
+
+        FL_EXCLUIDO                 BIT NOT NULL DEFAULT 0,
+        DT_CRIACAO                  DATETIME2 NOT NULL DEFAULT GETDATE(),
+
+        CONSTRAINT PK_TB_AGENDAMENTO_ITEM PRIMARY KEY (COD_AGENDAMENTO_ITEM),
+        CONSTRAINT FK_AGEND_ITEM_SOLIC FOREIGN KEY (COD_AGENDAMENTO_SOLICITACAO)
+            REFERENCES TB_AGENDAMENTO_SOLICITACAO(COD_AGENDAMENTO_SOLICITACAO)
+    );
+
+    CREATE NONCLUSTERED INDEX IDX_AGEND_ITEM_SOLIC
+    ON TB_AGENDAMENTO_ITEM (COD_AGENDAMENTO_SOLICITACAO)
+    WHERE FL_EXCLUIDO = 0;
+
+    CREATE NONCLUSTERED INDEX IDX_AGEND_ITEM_NFE
+    ON TB_AGENDAMENTO_ITEM (DS_CHAVE_NFE);
+END
+GO

@@ -1,0 +1,215 @@
+O objetivo deste documento é prover informações para formalizar a nomenclatura de objetos de banco de dados, bem como apresentar regras para sua utilização. Evitando assim, o hábito de existir diferentes nomenclaturas dentro de uma mesma aplicação.
+
+O documento apresenta os objetos de banco de dados com três itens: sintaxe, regras e exemplo. Isto para facilitar o entendimento do desenvolvedor. 
+
+### Banco de dados
+
+O nome do banco de dados deverá identificar o negócio que está sendo automatizado ou deverá refletir a sigla da aplicação.
+
+**Sintaxe:**
+{[a.z]} -> xxxxxx , onde: 
+
+-   **xxxxxx**: indica o nome da aplicação que o banco de dados irá atender.
+
+**Regras:**
+-   Limite-se a usar 15 caracteres (Padrão da maioria dos bancos).
+
+### Tabelas (Tables)
+
+O nome de uma tabela deverá ser sugestivo. Deve-se fazer o uso de nomenclatura orientado a objeto, por exemplo: se no departamento Financeiro for necessário manter uma tabela de feriados, esta tabela deve ser nomeada identificando claramente seu conteúdo, isto significa que seu nome então deverá ser Feriado.
+
+**Sintaxe:**
+TB_{[A..Z]} TB_XXXXX, onde: 
+
+-   **TB_**: indica que é uma tabela do banco de dados;
+-   **XXXXX**: indica o nome da tabela.
+
+**Regras:**
+-   Todas as letras devem estar em maiúsculo;
+-   Limite-se a usar 30 caracteres (Padrão da maioria dos bancos);
+-   O nome da tabela deve estar sempre no singular (Exemplo: Cliente no lugar de Clientes); 
+-   Evite usar abreviações, se necessário use as conhecidas;
+-   Não utilize acentuações ou caracteres especiais.
+
+**Exemplos:**
+-   TB_PESSOA - Tabela de pessoas; 
+-   TB_FUNCIONARIO - Tabela de funcionários;
+-   TB_CLIENTE - Tabela de clientes.
+
+### Colunas (Columns)
+
+Seguindo o mesmo padrão utilizado para tabelas, deve-se identificar a coluna da tabela de maneira clara e descritiva, somente use abreviações quando se tratar de domínio público, exemplo FGTS ( Fundo de Garantia por Tempo de Serviço).
+
+**Sintaxe:**
+{[A..Z]}_{[A..Z]} XXX_XXXXX, onde: 
+
+-   **XXX_XXXXX**: indica o nome da coluna.
+
+**Regras:**
+-   Todas as letras devem estar em maiúsculo;
+-   Não usar preposições;
+-   Não utilize acentuações ou caracteres especiais;
+-   Usar nome que identifique e individualize o dado dentro do “ambiente” do cliente;
+-   Dar nomes distintos para dados distintos;
+-   Utilizar o nome sempre no singular;
+-   Para o prefixo da coluna utilize as de domínio ou limite-se a 5 letras.
+
+**Exemplos:**
+-   COD_PESSOA - Código da pessoa; 
+-   NM_PESSOA - Nome da pessoa; 
+-   IDENT_PESSOA - Identificação da pessoa.
+
+**Glossário de tipo qualificado:**
+
+-   **BR**: indica o bairro;
+-   **CEP**: indica o CEP;
+-   **CID**: indica o nome da localidade;
+-   **CNPJ**: indica o CNPJ / CPF;
+-   **COD**: sequência de caracteres estruturados ou não;
+-   **COMP**: aquilo que complementa ou completa;
+-   **DS**: texto descritivo;
+-   **DT**: indicação precisa do ano mês ou dia em que ocorreu ou deverá ocorrer algum fato;
+-   **EMAIL**: indica e-mail;
+-   **END**: indica localização;
+-   **FAX**: indica o número do fax (XX) XXXX-XXXX;
+-   **FL**: indica um valor lógico (True / False);
+-   **HR**: indica a hora em que ocorre um evento;
+-   **IDENT**: sinal, indicação, indício;
+-   **IE**: indica o número da inscrição estadual;
+-   **MSG**:  texto descritivo de mensagens;
+-   **NM**: texto descritivo com o nome de um elemento;
+-   **NR**: enumera ocorrências de elementos do conjunto a que se refere;
+-   **PC**: indica o valor percentual;
+-   **QT**: quantia não monetária de elementos que podem ser contados;
+-   **RG**: indica o número do documento de identidade;
+-   **SERIE**: indica a série de um documento;
+-   **SIGLA**: abreviatura formada de iniciais ou primeiras silabas das palavras de um nome;
+-   **SIT**: Indica em que fase se encontra um elemento ativo da aplicação dentro de uma evolução cíclica ou sequencial;
+-   **TEL**: indica o número do telefone / celular (XX) XXXX-XXXX;
+-   **TP**: exemplar, modelo;
+-   **UF**: indica a unidade de federação;
+-   **URL**: indica o endereço de um website;
+-   **VL**: resultante de processo de avaliação / quantia em dinheiro.
+
+### Visões (Views)
+
+Deve-se utilizar a mesma semântica utilizada para as tabelas. Deve ser prefixada a palavra “VW”  seguido do nome da tabela.
+
+**Sintaxe:**
+VW_{[A..Z]} VW_XXXXX, onde: 
+
+-   **VW_**: indica que é uma visão do banco de dados;
+-   **XXXXX**: indica o nome da visão.
+
+**Regras:**
+-   Todas as letras devem estar em maiúsculo;
+-   Limite-se a usar 30 caracteres (Padrão da maioria dos bancos);
+-   O nome da visão deve estar sempre no singular; 
+-   Evite usar abreviações, se necessário use as conhecidas;
+-   Não utilize acentuações ou caracteres especiais.
+
+**Exemplos:**
+-   VW_PESSOA - Visão de pessoas; 
+-   VW_FUNCIONARIO - Visão de funcionários;
+-   VW_CLIENTE - Visão de clientes.
+
+### Verificação (Check)
+
+Especifica que uma condição deve ser atendida por cada linha da tabela.
+
+**Sintaxe:**
+CK_{[A..Z]}_{[A..Z]} CK_XXXXX_XXXXX, onde: 
+
+-   **CK_**:  indica que é uma constraint CHECK;
+-   **XXXXX**: nome da tabela a qual a constraint está associado;
+-   **XXXXX**: nome da coluna da tabela à qual se está aplicando a restrição de integridade.
+
+**Exemplos:**
+-   CK_TB_CLIENTE_SEXO 
+
+### Índices (Index)
+
+Deve-se utilizar a mesma semântica utilizada para as tabelas.
+
+**Sintaxe:**
+IDX_{[A..Z]} | [Colunas do índice]} -> IDX_XXXXX_XXXXX, onde:
+
+-   **IDX_**: prefixo para identificar que se trata de um índice;
+-   **XXXXX**: nome da tabela a qual o índice está associado;
+-   **XXXXX**: nome da(s) coluna(s) a qual o índice está associado.
+
+### Chave primária (Primary Key)
+
+Para nomear as chaves primárias utilizar:
+
+**Sintaxe:**
+PK_{[A..Z]} PK_XXXXX, onde:
+
+-   **PK_**: indica que é uma chave primária;
+-   **XXXXX**: indica o nome da tabela a qual o índice está associado.
+
+### Chave estrangeira (Foreign Key)
+
+Para nomear as chaves estrangeiras utilizar:
+
+**Sintaxe:**
+FK_{[A..Z]}_{[A..Z]} FK_XXXXX_XXXXX, onde:
+
+-   **FK_**: indica que se trata de uma chave estrangeira;
+-   **XXXXX**: indica o nome da tabela origem (pai);
+-   **XXXXX**: indica  o nome da tabela destino (filho).
+
+**Regras:**
+-   Todas as letras devem estar em maiúsculo;
+-   Limite-se a usar 50 caracteres;
+-   O nome da tabela deve estar sempre no singular; 
+-   Evite usar abreviações, se necessário use as conhecidas;
+-   Não utilize acentuações ou caracteres especiais.
+
+### Procedimentos armazenados (Stored Procedures)
+
+Deve-se utilizar a mesma semântica utilizada para as tabelas. Deve ser prefixada com a sigla “PR_”  seguida do nome da tabela para a stored procedure.  Para stored procedures especifica como inclusão (I), exclusão (D), alteração (U) e consulta (S)  utilizar a notação especifica, apresentada na sintaxe.
+
+**Sintaxe:**
+PR_{[ D | I | S | U ]}_{[A..Z]} PR_X_XXXXX, onde:
+
+-   **PR_**: indica que se trata de uma stored procedure;
+-   **X**: identificador-da-Ação Principal **(quando houver operações compostas utilizar o identificador em ordem alfabética)**:
+    - **D**: DELETE
+    - **I**: INSERT
+    - **S**: SELECT
+    - **U**: UPDATE
+-   **XXXXX**: nome da stored procedure.
+
+**Regras:**
+-   Todas as letras devem estar em maiúsculo;
+-   O nome da tabela deve estar sempre no singular; 
+-   Evite usar abreviações, se necessário use as conhecidas;
+-   Não utilize acentuações ou caracteres especiais;
+-   Indentar de modo a tornar a codificação clara e facilitar o trabalho de manutenção;
+-   Inserir comentários sempre que necessário. Comentários adicionais que auxiliem a compreensão de processamentos complexos. Não poluir o código com comentários desnecessários, que descrevam procedimentos óbvios;
+-   Evitar o aninhamento excessivo de comandos, o que costuma dificultar a manutenção do código. Dar preferência à codificação mais longa, porém mais clara, desde que não prejudique a performance.
+
+**Exemplos:**
+-   PR_D_TB_PESSOA - Stored procedure de exclusão; 
+-   PR_I_TB_PESSOA - Stored procedure de inclusão;
+-   PR_S_TB_PESSOA - Stored procedure de consulta;
+-   PR_U_TB_PESSOA - Stored procedure de alteração.
+
+### Funções (Functions)
+
+Função é um objeto constituído por um conjunto de comandos SQL, armazenados no banco de dados, que são executados como uma unidade, a fim de solucionar um problema específico ou um conjunto de tarefas correlacionadas. Pode receber parâmetros somente de entrada, de saída ou de entrada e saída. O que difere uma função de uma stored procedure é que a função sempre retorna um único valor ao ambiente chamador.
+
+**Sintaxe:**
+FN_{[A..Z]} FN_XXXXX, onde:
+
+-   **FN_**: indica que se trata de uma function;
+-   **XXXXX**: nome da function.
+
+**Regras:**
+-   Todas as letras devem estar em maiúsculo;
+-   Evite usar abreviações, se necessário use as conhecidas;
+-   Não utilize acentuações ou caracteres especiais.
+
+**Exemplos:**
+-   FN_VALIDA_CNPJ - Função responsável por validar um CNPJ. 
