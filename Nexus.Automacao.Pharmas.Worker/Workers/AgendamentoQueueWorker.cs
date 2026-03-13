@@ -105,6 +105,9 @@ public class AgendamentoQueueWorker : BackgroundService
             var roboFactory = scope.ServiceProvider.GetRequiredService<RoboFactory>();
             var screenshotManager = scope.ServiceProvider.GetRequiredService<ScreenshotManager>();
 
+            var ocorrenciaRepository = scope.ServiceProvider.GetRequiredService<IOcorrenciaNewsitexRepository>();
+            var itemRepository = scope.ServiceProvider.GetRequiredService<IAgendamentoItemRepository>();
+
             // Marcar como em processamento
             await solicitacaoRepository.SetProcessamentoIniciadoAsync(solicitacao.CodAgendamentoSolicitacao);
             await solicitacaoRepository.IncrementTentativaAsync(solicitacao.CodAgendamentoSolicitacao);
@@ -118,6 +121,53 @@ public class AgendamentoQueueWorker : BackgroundService
                 _logger.LogError("Configuracao ou tipo de robo nao encontrado para solicitacao {Id}", solicitacao.CodAgendamentoSolicitacao);
                 await solicitacaoRepository.UpdateStatusAsync(solicitacao.CodAgendamentoSolicitacao, 4, "Configuracao ou tipo de robo nao encontrado");
                 return;
+            }
+
+            // === PRE-PROCESSAMENTO: Verificar ocorrencias abertas (DPSP) ===
+            if (roboTipo.DsRoboTipo == "DPSP")
+            {
+                var items = await itemRepository.GetBySolicitacaoIdAsync(solicitacao.CodAgendamentoSolicitacao);
+                var preItems = items.ToList();
+                _logger.LogInformation("Pre-processamento: {Count} items encontrados para solicitacao {Id}",
+                    preItems.Count, solicitacao.CodAgendamentoSolicitacao);
+
+                foreach (var item in preItems)
+                {
+                    if (string.IsNullOrEmpty(item.DsChaveNfe)) continue;
+
+                    var ocorrenciaAberta = await ocorrenciaRepository.GetOcorrenciaAbertaAsync(item.DsChaveNfe);
+                    if (ocorrenciaAberta == null) continue;
+
+                    var tipo = ocorrenciaAberta.CodOcorrenciaTipo;
+
+                    // Se tem ocorrencia diferente de 145, 140 ou 91 → Impedimento
+                    if (tipo != 145 && tipo != 140 && tipo != 91)
+                    {
+                        _logger.LogWarning("Solicitacao {Id}: NF {Chave} tem ocorrencia aberta tipo {Tipo} - Impedimento",
+                            solicitacao.CodAgendamentoSolicitacao, item.DsChaveNfe, tipo);
+                        await solicitacaoRepository.UpdateStatusAsync(
+                            solicitacao.CodAgendamentoSolicitacao, 9,
+                            $"Ocorrencia aberta tipo {tipo} impede agendamento (NF: {item.DsChaveNfe})");
+                        await solicitacaoRepository.SetProcessamentoFinalizadoAsync(solicitacao.CodAgendamentoSolicitacao);
+                        return;
+                    }
+
+                    // Se tem ocorrencia 145 → Encerrar
+                    if (tipo == 145)
+                    {
+                        var dadosCte = await ocorrenciaRepository.GetDadosConhecimentoAsync(item.DsChaveNfe);
+                        if (dadosCte != null)
+                        {
+                            _logger.LogInformation("Solicitacao {Id}: Encerrando ocorrencia 145 para NF {Chave}",
+                                solicitacao.CodAgendamentoSolicitacao, item.DsChaveNfe);
+                            await ocorrenciaRepository.EncerrarOcorrenciaAsync(
+                                dadosCte.CodConhecimentos,
+                                solicitacao.CodUsuarioCriacao ?? 2,
+                                configuracao.CodFilial,
+                                145);
+                        }
+                    }
+                }
             }
 
             // Criar registro de execucao
@@ -177,7 +227,7 @@ public class AgendamentoQueueWorker : BackgroundService
                     DsFilialSigla = configuracao.DsFilialSigla,
                     DsFilialNome = configuracao.DsFilialNome,
                     DsUsuarioPortal = configuracao.DsUsuarioPortal,
-                    DsCdPadrao = configuracao.DsCdPadrao,
+                    DsCdPadrao = configuracao.DsSenhaPortal,
                     VlTimeoutSegundos = configuracao.VlTimeoutSegundos,
                     VlTentativasMax = configuracao.VlTentativasMax
                 };
@@ -214,7 +264,7 @@ public class AgendamentoQueueWorker : BackgroundService
             // Atualizar solicitacao com resultado
             if (result.Sucesso)
             {
-                await solicitacaoRepository.UpdateStatusAsync(solicitacao.CodAgendamentoSolicitacao, 3); // Sucesso
+                await solicitacaoRepository.UpdateStatusAsync(solicitacao.CodAgendamentoSolicitacao, 4); // Sucesso
                 await solicitacaoRepository.UpdateProtocoloAsync(
                     solicitacao.CodAgendamentoSolicitacao,
                     result.Protocolo ?? string.Empty,
@@ -223,6 +273,82 @@ public class AgendamentoQueueWorker : BackgroundService
 
                 _logger.LogInformation("Solicitacao {Id} processada com sucesso. Protocolo: {Protocolo}",
                     solicitacao.CodAgendamentoSolicitacao, result.Protocolo);
+
+                // === POS-PROCESSAMENTO: Abrir ocorrencia 140 (DPSP) ===
+                _logger.LogInformation("Iniciando pos-processamento para solicitacao {Id}, RoboTipo: {Tipo}",
+                    solicitacao.CodAgendamentoSolicitacao, roboTipo.DsRoboTipo);
+
+                if (roboTipo.DsRoboTipo == "DPSP")
+                {
+                    try
+                    {
+                        var items = await itemRepository.GetBySolicitacaoIdAsync(solicitacao.CodAgendamentoSolicitacao);
+                        var itemsList = items.ToList();
+                        _logger.LogInformation("Pos-processamento: {Count} items encontrados para solicitacao {Id}",
+                            itemsList.Count, solicitacao.CodAgendamentoSolicitacao);
+
+                        var conhecimentosProcessados = new HashSet<int>();
+
+                        foreach (var item in itemsList)
+                        {
+                            _logger.LogInformation("Pos-processamento item {ItemId}: DsChaveNfe={Chave}",
+                                item.CodAgendamentoItem, item.DsChaveNfe ?? "(null)");
+
+                            if (string.IsNullOrEmpty(item.DsChaveNfe))
+                            {
+                                _logger.LogWarning("Item {ItemId} sem chave NFe, pulando", item.CodAgendamentoItem);
+                                continue;
+                            }
+
+                            // Verificar se ja tem 140 aberta
+                            _logger.LogInformation("Consultando ocorrencia aberta para NF {Chave}...", item.DsChaveNfe);
+                            var ocorrenciaAberta = await ocorrenciaRepository.GetOcorrenciaAbertaAsync(item.DsChaveNfe);
+                            _logger.LogInformation("Resultado ocorrencia aberta para NF {Chave}: {Resultado}",
+                                item.DsChaveNfe, ocorrenciaAberta != null ? $"Tipo {ocorrenciaAberta.CodOcorrenciaTipo}" : "Nenhuma");
+
+                            if (ocorrenciaAberta != null && ocorrenciaAberta.CodOcorrenciaTipo == 140)
+                            {
+                                _logger.LogInformation("NF {Chave} ja tem ocorrencia 140 aberta, pulando", item.DsChaveNfe);
+                                continue;
+                            }
+
+                            _logger.LogInformation("Consultando dados conhecimento para NF {Chave}...", item.DsChaveNfe);
+                            var dadosCte = await ocorrenciaRepository.GetDadosConhecimentoAsync(item.DsChaveNfe);
+                            if (dadosCte == null)
+                            {
+                                _logger.LogWarning("NF {Chave} - Conhecimento nao encontrado para abrir 140", item.DsChaveNfe);
+                                continue;
+                            }
+
+                            _logger.LogInformation("Conhecimento encontrado: Cod={Cod}, IdentFilial={Filial}, Nr={Nr}",
+                                dadosCte.CodConhecimentos, dadosCte.IdentFilial, dadosCte.NrImpressoConhecimentos);
+
+                            // Evitar duplicar por conhecimento (varias NFs podem ser do mesmo CTE)
+                            if (!conhecimentosProcessados.Add(dadosCte.CodConhecimentos))
+                            {
+                                _logger.LogInformation("Conhecimento {Cod} ja processado, pulando", dadosCte.CodConhecimentos);
+                                continue;
+                            }
+
+                            _logger.LogInformation("Abrindo ocorrencia 140 para conhecimento {Nr}...", dadosCte.NrImpressoConhecimentos);
+                            await ocorrenciaRepository.AbrirOcorrencia140Async(
+                                dadosCte.IdentFilial,
+                                dadosCte.NrImpressoConhecimentos,
+                                solicitacao.CodUsuarioCriacao ?? 2,
+                                configuracao.CodFilial,
+                                "Abertura Automatica via Portal CSPAF");
+
+                            _logger.LogInformation("Ocorrencia 140 aberta com sucesso para conhecimento {Nr} (NF: {Chave})",
+                                dadosCte.NrImpressoConhecimentos, item.DsChaveNfe);
+                        }
+
+                        await solicitacaoRepository.UpdateOcorrenciaAsync(solicitacao.CodAgendamentoSolicitacao, 140);
+                    }
+                    catch (Exception exOcorrencia)
+                    {
+                        _logger.LogError(exOcorrencia, "Erro ao registrar ocorrencia 140 para solicitacao {Id}", solicitacao.CodAgendamentoSolicitacao);
+                    }
+                }
             }
             else
             {

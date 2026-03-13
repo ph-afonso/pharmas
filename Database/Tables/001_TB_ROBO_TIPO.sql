@@ -25,6 +25,7 @@ BEGIN
     VALUES
         ('EPM', 'https://agendamentofornecedor.pmenos.com.br', 'Pague Menos', 'EpmRobo'),
         ('PROFARMA', 'https://accounts.esales.com.br', 'eSales PROFARMA', 'ProfarmaRobo'),
-        ('RAIA', 'https://portallogistica.rd.com.br', 'Portal Logistica RD', 'RaiaRobo');
+        ('RAIA', 'https://portallogistica.rd.com.br', 'Portal Logistica RD', 'RaiaRobo'),
+        ('DPSP', 'https://fiori.sap.dpsp.com.br/sap/bc/ui2/flp', 'Portal DPSP', 'DpspRobo');
 END
 GO

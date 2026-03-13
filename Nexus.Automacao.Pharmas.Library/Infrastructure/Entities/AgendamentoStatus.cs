@@ -7,6 +7,9 @@ public class AgendamentoStatus
 {
     public int CodAgendamentoStatus { get; set; }
     public string DsAgendamentoStatus { get; set; } = string.Empty;
-    public string? DsCor { get; set; }
-    public bool FlFinal { get; set; }
+    public string? DsDescricao { get; set; }
+    public string? DsCorHex { get; set; }
+    public bool FlTerminal { get; set; }
+    public bool FlPermiteRetry { get; set; }
+    public int NrOrdem { get; set; }
 }

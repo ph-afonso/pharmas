@@ -36,6 +36,7 @@ public static class ServiceCollectionExtensions
         services.AddTransient<EpmRobo>();
         services.AddTransient<ProfarmaRobo>();
         services.AddTransient<RaiaRobo>();
+        services.AddTransient<DpspRobo>();
 
         return services;
     }
@@ -51,5 +52,6 @@ public static class ServiceCollectionExtensions
         factory.RegisterRoboType<EpmRobo>("EPM");
         factory.RegisterRoboType<ProfarmaRobo>("PROFARMA");
         factory.RegisterRoboType<RaiaRobo>("RAIA");
+        factory.RegisterRoboType<DpspRobo>("DPSP");
     }
 }

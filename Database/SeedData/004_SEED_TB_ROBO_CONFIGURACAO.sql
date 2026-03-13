@@ -15,6 +15,7 @@ BEGIN
     SELECT @COD_EPM = COD_ROBO_TIPO FROM TB_ROBO_TIPO WHERE DS_ROBO_TIPO = 'EPM';
     SELECT @COD_PROFARMA = COD_ROBO_TIPO FROM TB_ROBO_TIPO WHERE DS_ROBO_TIPO = 'PROFARMA';
     SELECT @COD_RAIA = COD_ROBO_TIPO FROM TB_ROBO_TIPO WHERE DS_ROBO_TIPO = 'RAIA';
+    SELECT @COD_DPSP = COD_ROBO_TIPO FROM TB_ROBO_TIPO WHERE DS_ROBO_TIPO = 'DPSP';
 
     -- =============================================
     -- EPM (Pague Menos) - Configuracoes por Filial
@@ -296,6 +297,48 @@ BEGIN
             1
         );
         PRINT 'Inserido: RAIA - FOR';
+    END
+
+    -- =============================================
+    -- DPSP - Configuracoes por Filial
+    -- =============================================
+    IF NOT EXISTS (SELECT 1 FROM TB_ROBO_CONFIGURACAO WHERE COD_ROBO_TIPO = @COD_DPSP AND DS_FILIAL_SIGLA = 'SAO')
+    BEGIN
+        INSERT INTO TB_ROBO_CONFIGURACAO (
+            COD_ROBO_TIPO,
+            COD_FILIAL,
+            DS_FILIAL_SIGLA,
+            DS_FILIAL_NOME,
+            DS_CNPJ_FILIAL,
+            DS_USUARIO_PORTAL,
+            DS_SENHA_PORTAL,
+            DS_CD_PADRAO,
+            DS_PARAMETROS_JSON,
+            VL_TIMEOUT_SEGUNDOS,
+            VL_TENTATIVAS_MAX,
+            DS_EMAIL_NOTIFICACAO,
+            FL_SEMPRE_RASCUNHO,
+            FL_SALVA_COM_ERROS,
+            FL_ATIVO
+        )
+        VALUES (
+            @COD_DPSP,
+            1,
+            'SAO',
+            'Filial Salvador',
+            '00.000.000/0001-00', -- SUBSTITUIR COM CNPJ REAL
+            'usuario.dpsp@empresa.com.br', -- SUBSTITUIR LOGIN
+            'SENHA_PLACEHOLDER', -- SUBSTITUIR SENHA
+            'CD DPSP PADRAO', -- SUBSTITUIR PELO NOME DO CD
+            '{}', -- Parametros extras em JSON se precisar
+            300,
+            3,
+            'logistica@empresa.com.br',
+            0,
+            0,
+            1
+        );
+        PRINT 'Inserido: DPSP - SSA';
     END
 
     PRINT '';

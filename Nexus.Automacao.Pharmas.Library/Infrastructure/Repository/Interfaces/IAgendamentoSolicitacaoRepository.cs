@@ -17,4 +17,5 @@ public interface IAgendamentoSolicitacaoRepository
     Task<bool> SetProcessamentoIniciadoAsync(long id);
     Task<bool> SetProcessamentoFinalizadoAsync(long id);
     Task<bool> CancelarAsync(long id);
+    Task<bool> UpdateOcorrenciaAsync(long id, int codOcorrencia);
 }

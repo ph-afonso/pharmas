@@ -26,6 +26,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IAgendamentoLogRepository, AgendamentoLogRepository>();
         services.AddScoped<IAgendamentoScreenshotRepository, AgendamentoScreenshotRepository>();
         services.AddScoped<IDashboardRepository, DashboardRepository>();
+        services.AddScoped<INfeProdutoRepository, NfeProdutoRepository>();
+        services.AddScoped<IOcorrenciaNewsitexRepository, OcorrenciaNewsitexRepository>();
 
         // Services
         services.AddScoped<IRoboTipoService, RoboTipoService>();

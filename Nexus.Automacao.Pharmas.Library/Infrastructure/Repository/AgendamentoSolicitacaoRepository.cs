@@ -268,4 +268,18 @@ public class AgendamentoSolicitacaoRepository : BaseRepository, IAgendamentoSoli
         var rowsAffected = await connection.ExecuteAsync(sql, new { Id = id });
         return rowsAffected > 0;
     }
+
+    public async Task<bool> UpdateOcorrenciaAsync(long id, int codOcorrencia)
+    {
+        const string sql = @"
+            UPDATE TB_AGENDAMENTO_SOLICITACAO SET
+                COD_OCORRENCIA_NEWSITEX = @CodOcorrencia,
+                FL_OCORRENCIA_REGISTRADA = 1,
+                DT_ALTERACAO = GETDATE()
+            WHERE COD_AGENDAMENTO_SOLICITACAO = @Id AND FL_EXCLUIDO = 0";
+
+        using var connection = CreateConnection();
+        var rowsAffected = await connection.ExecuteAsync(sql, new { Id = id, CodOcorrencia = codOcorrencia });
+        return rowsAffected > 0;
+    }
 }
