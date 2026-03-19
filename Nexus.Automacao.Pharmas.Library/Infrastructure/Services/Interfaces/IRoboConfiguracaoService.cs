@@ -11,4 +11,5 @@ public interface IRoboConfiguracaoService
     Task<RoboConfiguracaoResponse> CreateAsync(CreateRoboConfiguracaoRequest request);
     Task<bool> UpdateAsync(int id, CreateRoboConfiguracaoRequest request);
     Task<bool> SetAtivoAsync(int id, bool ativo);
+    Task<bool> DeleteAsync(int id);
 }

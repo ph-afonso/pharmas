@@ -123,7 +123,7 @@ public class ProfarmaRobo : RoboBase
 
             // Etapa 1: Login
             await logger.LogInfoAsync(LogEtapa.Login, "Iniciando", $"Acessando {PortalUrl}");
-            var loginSuccess = await ExecutarLoginAsync(PortalUrl, _config.DsUsuarioPortal!, _config.DsCdPadrao!, ct);
+            var loginSuccess = await ExecutarLoginAsync(PortalUrl, _config.DsUsuarioPortal!, _config.DsSenhaPortal!, ct);
 
             if (!loginSuccess)
             {
@@ -143,8 +143,8 @@ public class ProfarmaRobo : RoboBase
             await logger.LogInfoAsync(LogEtapa.Preenchimento, "Formulario", "Preenchendo dados do agendamento");
 
             await PreencherFormularioAsync(
-                solicitacao.DsCdDestino ?? _config.DsCdPadrao!,
-                _config.DsCdPadrao!,
+                solicitacao.DsCdDestino ?? _config.DsSenhaPortal!,
+                _config.DsSenhaPortal!,
                 solicitacao.Items.First().DsFornecedor ?? string.Empty,
                 dataAgendamento,
                 ct);

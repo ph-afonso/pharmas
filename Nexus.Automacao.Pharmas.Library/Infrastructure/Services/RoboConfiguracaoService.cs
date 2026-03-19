@@ -107,6 +107,11 @@ public class RoboConfiguracaoService : IRoboConfiguracaoService
         return await _repository.SetAtivoAsync(id, ativo);
     }
 
+    public async Task<bool> DeleteAsync(int id)
+    {
+        return await _repository.SoftDeleteAsync(id);
+    }
+
     private static RoboConfiguracaoResponse MapToResponse(RoboConfiguracao entity, Dictionary<int, RoboTipo> roboTipos)
     {
         roboTipos.TryGetValue(entity.CodRoboTipo, out var roboTipo);
@@ -125,7 +130,10 @@ public class RoboConfiguracaoService : IRoboConfiguracaoService
             DsFilialNome = entity.DsFilialNome,
             DsCnpjFilial = entity.DsCnpjFilial,
             DsUsuarioPortal = entity.DsUsuarioPortal,
+            DsSenhaPortal = entity.DsSenhaPortal,
+            DsChaveVault = entity.DsChaveVault,
             DsCdPadrao = entity.DsCdPadrao,
+            DsParametrosJson = entity.DsParametrosJson,
             VlTimeoutSegundos = entity.VlTimeoutSegundos,
             VlTentativasMax = entity.VlTentativasMax,
             DsEmailNotificacao = entity.DsEmailNotificacao,

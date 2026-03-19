@@ -16,22 +16,22 @@ RUN dotnet restore "Nexus.Automacao.Pharmas.MinimalApi/Nexus.Automacao.Pharmas.M
 # Copy everything and build
 COPY . .
 WORKDIR "/src/Nexus.Automacao.Pharmas.MinimalApi"
-RUN dotnet build "Nexus.Automacao.Pharmas.MinimalApi.csproj" -c Release -o /app/build
-
-# Publish stage
-FROM build AS publish
 RUN dotnet publish "Nexus.Automacao.Pharmas.MinimalApi.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
 # Runtime stage
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble AS final
 WORKDIR /app
 
+# Install curl for health check
+RUN apt-get update && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+
 # Create non-root user
-RUN groupadd --gid 1000 rpaapi \
-    && useradd --uid 1000 --gid rpaapi --shell /bin/bash --create-home rpaapi
+RUN groupadd --gid 1001 rpaapi \
+    && useradd --uid 1001 --gid rpaapi --shell /bin/bash --create-home rpaapi
 
 # Copy published application
-COPY --from=publish /app/publish .
+COPY --from=build /app/publish .
 
 # Create logs directory
 RUN mkdir -p /app/logs && chown -R rpaapi:rpaapi /app

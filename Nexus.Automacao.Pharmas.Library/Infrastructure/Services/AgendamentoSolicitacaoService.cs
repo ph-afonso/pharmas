@@ -13,6 +13,7 @@ public class AgendamentoSolicitacaoService : IAgendamentoSolicitacaoService
     private readonly IAgendamentoStatusRepository _statusRepository;
     private readonly IRoboTipoRepository _roboTipoRepository;
     private readonly IRoboConfiguracaoRepository _configuracaoRepository;
+    private readonly IUsuarioNewsitexRepository _usuarioRepository;
     private readonly ILogger<AgendamentoSolicitacaoService> _logger;
 
     public AgendamentoSolicitacaoService(
@@ -21,6 +22,7 @@ public class AgendamentoSolicitacaoService : IAgendamentoSolicitacaoService
         IAgendamentoStatusRepository statusRepository,
         IRoboTipoRepository roboTipoRepository,
         IRoboConfiguracaoRepository configuracaoRepository,
+        IUsuarioNewsitexRepository usuarioRepository,
         ILogger<AgendamentoSolicitacaoService> logger)
     {
         _repository = repository;
@@ -28,6 +30,7 @@ public class AgendamentoSolicitacaoService : IAgendamentoSolicitacaoService
         _statusRepository = statusRepository;
         _roboTipoRepository = roboTipoRepository;
         _configuracaoRepository = configuracaoRepository;
+        _usuarioRepository = usuarioRepository;
         _logger = logger;
     }
 
@@ -55,7 +58,21 @@ public class AgendamentoSolicitacaoService : IAgendamentoSolicitacaoService
         var roboTipoDict = (await _roboTipoRepository.GetAllAsync()).ToDictionary(r => r.CodRoboTipo);
         var configuracaoDict = (await _configuracaoRepository.GetAllAsync()).ToDictionary(c => c.CodRoboConfiguracao);
 
-        var items = entities.Select(e => MapToResponse(e, statusDict, roboTipoDict, configuracaoDict)).ToList();
+        // Batch lookup de logins de usuário no NewSitex
+        var codUsuarios = entities
+            .Where(e => e.CodUsuarioCriacao.HasValue && e.CodUsuarioCriacao.Value > 0)
+            .Select(e => e.CodUsuarioCriacao!.Value)
+            .Distinct();
+        var loginDict = await _usuarioRepository.GetLoginsByCodigosAsync(codUsuarios);
+
+        var items = entities.Select(e =>
+        {
+            var resp = MapToResponse(e, statusDict, roboTipoDict, configuracaoDict);
+            resp.CodUsuarioCriacao = e.CodUsuarioCriacao;
+            if (e.CodUsuarioCriacao.HasValue && loginDict.TryGetValue(e.CodUsuarioCriacao.Value, out var login))
+                resp.DsUsuarioCriacao = login;
+            return resp;
+        }).ToList();
 
         return new PaginatedResponse<AgendamentoSolicitacaoResponse>
         {
@@ -82,7 +99,8 @@ public class AgendamentoSolicitacaoService : IAgendamentoSolicitacaoService
             DsDoca = request.DsDoca,
             DsVeiculo = request.DsVeiculo,
             NrPaletes = request.NrPaletes,
-            DsParametrosJson = request.DsParametrosJson
+            DsParametrosJson = request.DsParametrosJson,
+            CodUsuarioCriacao = request.CodUsuarioCriacao
         };
 
         var solicitacaoId = await _repository.InsertAsync(entity);
@@ -178,7 +196,7 @@ public class AgendamentoSolicitacaoService : IAgendamentoSolicitacaoService
             DtCriacao = entity.DtCriacao,
             DtInicioProcessamento = entity.DtInicioProcessamento,
             DtFimProcessamento = entity.DtFimProcessamento,
-            TotalItems = entity.Items?.Count ?? 0
+            TotalItems = entity.Items?.Count ?? entity.TotalItems
         };
 
         if (includeItems && entity.Items != null)
@@ -225,7 +243,7 @@ public class AgendamentoSolicitacaoService : IAgendamentoSolicitacaoService
             DtCriacao = entity.DtCriacao,
             DtInicioProcessamento = entity.DtInicioProcessamento,
             DtFimProcessamento = entity.DtFimProcessamento,
-            TotalItems = entity.Items?.Count ?? 0
+            TotalItems = entity.Items?.Count ?? entity.TotalItems
         };
     }
 

@@ -111,7 +111,7 @@ public class EpmRobo : RoboBase
 
             // Etapa 1: Login
             await logger.LogInfoAsync(LogEtapa.Login, "Iniciando", $"Acessando {PortalUrl}");
-            var loginSuccess = await ExecutarLoginAsync(PortalUrl, _config.DsUsuarioPortal!, _config.DsCdPadrao!, ct);
+            var loginSuccess = await ExecutarLoginAsync(PortalUrl, _config.DsUsuarioPortal!, _config.DsSenhaPortal!, ct);
 
             if (!loginSuccess)
             {
@@ -123,12 +123,12 @@ public class EpmRobo : RoboBase
 
             // Etapa 2: Excluir DANFEs existentes (limpeza)
             await logger.LogInfoAsync(LogEtapa.Navegacao, "Limpeza", "Excluindo DANFEs existentes");
-            await ExcluirDanfesExistentesAsync(solicitacao.DsCdDestino ?? _config.DsCdPadrao!, ct);
+            await ExcluirDanfesExistentesAsync(solicitacao.DsCdDestino ?? _config.DsSenhaPortal!, ct);
             await CaptureScreenshotAsync("02_limpeza_concluida");
 
             // Etapa 3: Selecionar CD
             await logger.LogInfoAsync(LogEtapa.Preenchimento, "Selecionar CD", $"CD: {solicitacao.DsCdDestino ?? _config.DsCdPadrao}");
-            await SelecionarCdAsync(solicitacao.DsCdDestino ?? _config.DsCdPadrao!, ct);
+            await SelecionarCdAsync(solicitacao.DsCdDestino ?? _config.DsSenhaPortal!, ct);
             await CaptureScreenshotAsync("03_cd_selecionado");
 
             // Etapa 4: Informar DANFEs

@@ -29,6 +29,8 @@ public class CreateAgendamentoSolicitacaoRequest
 
     public string? DsParametrosJson { get; set; }
 
+    public int? CodUsuarioCriacao { get; set; }
+
     [Required]
     [MinLength(1)]
     public List<CreateAgendamentoItemRequest> Items { get; set; } = new();
@@ -39,9 +41,8 @@ public class CreateAgendamentoSolicitacaoRequest
 /// </summary>
 public class CreateAgendamentoItemRequest
 {
-    [Required]
-    [StringLength(50, MinimumLength = 44)]
-    public string DsChaveNfe { get; set; } = string.Empty;
+    [StringLength(50)]
+    public string? DsChaveNfe { get; set; }
 
     public string? DsDanfe { get; set; }
 
@@ -93,6 +94,8 @@ public class AgendamentoSolicitacaoResponse
     public DateTime DtCriacao { get; set; }
     public DateTime? DtInicioProcessamento { get; set; }
     public DateTime? DtFimProcessamento { get; set; }
+    public int? CodUsuarioCriacao { get; set; }
+    public string? DsUsuarioCriacao { get; set; }
     public int TotalItems { get; set; }
     public List<AgendamentoItemResponse>? Items { get; set; }
 }
@@ -103,7 +106,7 @@ public class AgendamentoSolicitacaoResponse
 public class AgendamentoItemResponse
 {
     public long CodAgendamentoItem { get; set; }
-    public string DsChaveNfe { get; set; } = string.Empty;
+    public string? DsChaveNfe { get; set; }
     public string? DsDanfe { get; set; }
     public string? DsSerie { get; set; }
     public int? NrNumeroNfe { get; set; }

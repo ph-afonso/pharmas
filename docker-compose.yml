@@ -1,6 +1,9 @@
 # =============================================
 # docker-compose.yml - Nexus RPA Stack
 # =============================================
+# Uso: copie .env.example para .env, preencha os valores e rode:
+#   docker compose up -d --build
+# =============================================
 
 services:
   # RPA Worker Service
@@ -8,22 +11,28 @@ services:
     build:
       context: .
       dockerfile: Nexus.Automacao.Pharmas.Worker/Dockerfile
-    container_name: nexus-rpa-worker
+    container_name: nexus-pharmas-service-worker
     restart: unless-stopped
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
-      - ConnectionStrings__DefaultConnection=Server=sqlserver;Database=NexusRPA;User Id=sa;Password=${SQL_PASSWORD};TrustServerCertificate=True;
-      - ConnectionStrings__NewsitexConnection=Server=${NEWSITEX_SERVER};Database=Newsitex;User Id=${NEWSITEX_USER};Password=${NEWSITEX_PASSWORD};TrustServerCertificate=True;
-      - Logging__Seq__ServerUrl=http://seq:5341
+      - ConnectionStrings__DefaultConnection=Server=${DB_SERVER};Database=NexusRPA;User Id=${DB_USER};Password=${DB_PASSWORD};TrustServerCertificate=True;MultipleActiveResultSets=true;
+      - ConnectionStrings__NewsitexConnection=Server=${NEWSITEX_SERVER};Database=NewSitex;User Id=${NEWSITEX_USER};Password=${NEWSITEX_PASSWORD};TrustServerCertificate=True;
+      - Logging__Seq__ServerUrl=http://seq:80
       - Worker__Enabled=true
       - Worker__MaxConcurrentExecutions=3
+      - Worker__RoboTiposHabilitados__0=EPM
+      - Worker__RoboTiposHabilitados__1=PROFARMA
+      - Worker__RoboTiposHabilitados__2=RAIA
+      - Worker__RoboTiposHabilitados__3=DPSP
       - Screenshots__BasePath=/app/screenshots
+      - TRATATIVAS_BASE_PATH_REPO=/app/storage/repository
     volumes:
       - rpa-screenshots:/app/screenshots
       - rpa-logs:/app/logs
+      - rpa-tratativas:/app/storage/repository
     depends_on:
-      - sqlserver
-      - seq
+      seq:
+        condition: service_started
     networks:
       - nexus-network
 
@@ -32,44 +41,31 @@ services:
     build:
       context: .
       dockerfile: Nexus.Automacao.Pharmas.MinimalApi/Dockerfile
-    container_name: nexus-rpa-api
+    container_name: nexus-pharmas-service-api
     restart: unless-stopped
     ports:
-      - "5200:8080"
+      - "${API_PORT:-5200}:8080"
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
-      - ConnectionStrings__DefaultConnection=Server=sqlserver;Database=NexusRPA;User Id=sa;Password=${SQL_PASSWORD};TrustServerCertificate=True;
-      - ConnectionStrings__NewsitexConnection=Server=${NEWSITEX_SERVER};Database=Newsitex;User Id=${NEWSITEX_USER};Password=${NEWSITEX_PASSWORD};TrustServerCertificate=True;
-      - Logging__Seq__ServerUrl=http://seq:5341
-    depends_on:
-      - sqlserver
-      - seq
-    networks:
-      - nexus-network
-
-  # SQL Server (for local development/testing)
-  sqlserver:
-    image: mcr.microsoft.com/mssql/server:2022-latest
-    container_name: nexus-sqlserver
-    restart: unless-stopped
-    ports:
-      - "1433:1433"
-    environment:
-      - ACCEPT_EULA=Y
-      - MSSQL_SA_PASSWORD=${SQL_PASSWORD}
-      - MSSQL_PID=Developer
+      - ConnectionStrings__DefaultConnection=Server=${DB_SERVER};Database=NexusRPA;User Id=${DB_USER};Password=${DB_PASSWORD};TrustServerCertificate=True;MultipleActiveResultSets=true;
+      - ConnectionStrings__NewsitexConnection=Server=${NEWSITEX_SERVER};Database=NewSitex;User Id=${NEWSITEX_USER};Password=${NEWSITEX_PASSWORD};TrustServerCertificate=True;
+      - Logging__Seq__ServerUrl=http://seq:80
+      - Screenshots__BasePath=/app/screenshots
     volumes:
-      - sqlserver-data:/var/opt/mssql
+      - rpa-screenshots:/app/screenshots:ro
+    depends_on:
+      seq:
+        condition: service_started
     networks:
       - nexus-network
 
   # Seq for structured logging
   seq:
-    image: datalust/seq:latest
-    container_name: nexus-seq
+    image: datalust/seq:2024.3
+    container_name: nexus-pharmas-service-seq
     restart: unless-stopped
     ports:
-      - "5341:80"
+      - "${SEQ_PORT:-5341}:80"
     environment:
       - ACCEPT_EULA=Y
     volumes:
@@ -80,8 +76,8 @@ services:
 volumes:
   rpa-screenshots:
   rpa-logs:
-  sqlserver-data:
   seq-data:
+  rpa-tratativas:
 
 networks:
   nexus-network:

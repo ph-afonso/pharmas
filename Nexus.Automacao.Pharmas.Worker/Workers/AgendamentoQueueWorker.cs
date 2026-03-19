@@ -4,6 +4,7 @@ using Nexus.Automacao.Pharmas.Automation.Core;
 using Nexus.Automacao.Pharmas.Library.Infrastructure.Entities;
 using Nexus.Automacao.Pharmas.Library.Infrastructure.Repository.Interfaces;
 using Nexus.Automacao.Pharmas.Library.Infrastructure.Services.Interfaces;
+using Nexus.Automacao.Pharmas.Library.Infrastructure.Common;
 using Nexus.Automacao.Pharmas.Worker.Configuration;
 
 namespace Nexus.Automacao.Pharmas.Worker.Workers;
@@ -227,7 +228,8 @@ public class AgendamentoQueueWorker : BackgroundService
                     DsFilialSigla = configuracao.DsFilialSigla,
                     DsFilialNome = configuracao.DsFilialNome,
                     DsUsuarioPortal = configuracao.DsUsuarioPortal,
-                    DsCdPadrao = configuracao.DsSenhaPortal,
+                    DsSenhaPortal = configuracao.DsSenhaPortal,
+                    DsCdPadrao = configuracao.DsCdPadrao,
                     VlTimeoutSegundos = configuracao.VlTimeoutSegundos,
                     VlTentativasMax = configuracao.VlTentativasMax
                 };
@@ -255,7 +257,7 @@ public class AgendamentoQueueWorker : BackgroundService
             var memoryFim = GC.GetTotalMemory(false) / (1024 * 1024);
             await execucaoRepository.UpdateFinalizacaoAsync(
                 execucaoId,
-                DateTime.Now,
+                DateTimeHelper.BrasiliaAgora,
                 sw.ElapsedMilliseconds,
                 executionLogger.GetPaginasNavegadas());
 
@@ -306,12 +308,6 @@ public class AgendamentoQueueWorker : BackgroundService
                             _logger.LogInformation("Resultado ocorrencia aberta para NF {Chave}: {Resultado}",
                                 item.DsChaveNfe, ocorrenciaAberta != null ? $"Tipo {ocorrenciaAberta.CodOcorrenciaTipo}" : "Nenhuma");
 
-                            if (ocorrenciaAberta != null && ocorrenciaAberta.CodOcorrenciaTipo == 140)
-                            {
-                                _logger.LogInformation("NF {Chave} ja tem ocorrencia 140 aberta, pulando", item.DsChaveNfe);
-                                continue;
-                            }
-
                             _logger.LogInformation("Consultando dados conhecimento para NF {Chave}...", item.DsChaveNfe);
                             var dadosCte = await ocorrenciaRepository.GetDadosConhecimentoAsync(item.DsChaveNfe);
                             if (dadosCte == null)
@@ -330,16 +326,65 @@ public class AgendamentoQueueWorker : BackgroundService
                                 continue;
                             }
 
-                            _logger.LogInformation("Abrindo ocorrencia 140 para conhecimento {Nr}...", dadosCte.NrImpressoConhecimentos);
-                            await ocorrenciaRepository.AbrirOcorrencia140Async(
-                                dadosCte.IdentFilial,
-                                dadosCte.NrImpressoConhecimentos,
-                                solicitacao.CodUsuarioCriacao ?? 2,
-                                configuracao.CodFilial,
-                                "Abertura Automatica via Portal CSPAF");
+                            // Abrir 140 apenas se ainda nao existe
+                            if (ocorrenciaAberta == null || ocorrenciaAberta.CodOcorrenciaTipo != 140)
+                            {
+                                _logger.LogInformation("Abrindo ocorrencia 140 para conhecimento {Nr}...", dadosCte.NrImpressoConhecimentos);
+                                await ocorrenciaRepository.AbrirOcorrencia140Async(
+                                    dadosCte.IdentFilial,
+                                    dadosCte.NrImpressoConhecimentos,
+                                    solicitacao.CodUsuarioCriacao ?? 2,
+                                    configuracao.CodFilial,
+                                    "Abertura Automatica via Portal CSPAF");
 
-                            _logger.LogInformation("Ocorrencia 140 aberta com sucesso para conhecimento {Nr} (NF: {Chave})",
-                                dadosCte.NrImpressoConhecimentos, item.DsChaveNfe);
+                                _logger.LogInformation("Ocorrencia 140 aberta com sucesso para conhecimento {Nr} (NF: {Chave})",
+                                    dadosCte.NrImpressoConhecimentos, item.DsChaveNfe);
+                            }
+                            else
+                            {
+                                _logger.LogInformation("NF {Chave} ja tem ocorrencia 140 aberta, vinculando screenshot a existente", item.DsChaveNfe);
+                            }
+
+                            // Vincular ultimo screenshot da execucao com a ocorrencia 140 via Tratativas
+                            // (tanto para 140 recem-criada quanto para 140 ja existente)
+                            try
+                            {
+                                var lastScreenshot = screenshotManager.GetLastScreenshotFile(screenshotPath);
+                                if (!string.IsNullOrEmpty(lastScreenshot))
+                                {
+                                    var codOcorrencia = await ocorrenciaRepository.GetCodOcorrencia140AbertaAsync(
+                                        dadosCte.NrImpressoConhecimentos, configuracao.CodFilial);
+
+                                    if (codOcorrencia.HasValue)
+                                    {
+                                        var screenshotBytes = await File.ReadAllBytesAsync(lastScreenshot);
+                                        var screenshotName = Path.GetFileName(lastScreenshot);
+
+                                        await ocorrenciaRepository.VincularAnexoOcorrenciaAsync(
+                                            codOcorrencia.Value, screenshotName, screenshotBytes);
+
+                                        _logger.LogInformation(
+                                            "Screenshot vinculado via tratativas a ocorrencia {CodOco} do conhecimento {Nr}",
+                                            codOcorrencia.Value, dadosCte.NrImpressoConhecimentos);
+                                    }
+                                    else
+                                    {
+                                        _logger.LogWarning(
+                                            "COD_OCORRENCIAS nao encontrado para vincular screenshot ao conhecimento {Nr}",
+                                            dadosCte.NrImpressoConhecimentos);
+                                    }
+                                }
+                                else
+                                {
+                                    _logger.LogWarning("Nenhum screenshot encontrado para vincular a ocorrencia 140 do conhecimento {Nr}",
+                                        dadosCte.NrImpressoConhecimentos);
+                                }
+                            }
+                            catch (Exception exScreenshot)
+                            {
+                                _logger.LogWarning(exScreenshot, "Falha ao vincular screenshot com ocorrencia 140 do conhecimento {Nr}",
+                                    dadosCte.NrImpressoConhecimentos);
+                            }
                         }
 
                         await solicitacaoRepository.UpdateOcorrenciaAsync(solicitacao.CodAgendamentoSolicitacao, 140);
@@ -392,6 +437,6 @@ public class AgendamentoQueueWorker : BackgroundService
     {
         var delay = _retryOptions.InitialDelaySeconds * Math.Pow(_retryOptions.BackoffMultiplier, tentativaAtual);
         delay = Math.Min(delay, _retryOptions.MaxDelaySeconds);
-        return DateTime.Now.AddSeconds(delay);
+        return DateTimeHelper.BrasiliaAgora.AddSeconds(delay);
     }
 }

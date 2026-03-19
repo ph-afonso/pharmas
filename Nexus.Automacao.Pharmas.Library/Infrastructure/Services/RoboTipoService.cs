@@ -31,6 +31,42 @@ public class RoboTipoService : IRoboTipoService
         return entities.Select(MapToResponse);
     }
 
+    public async Task<RoboTipoResponse> CreateAsync(CreateRoboTipoRequest request)
+    {
+        var entity = new Entities.RoboTipo
+        {
+            DsRoboTipo = request.DsRoboTipo,
+            DsPortalUrl = request.DsPortalUrl ?? string.Empty,
+            DsPortalNome = request.DsPortalNome ?? string.Empty,
+            NmClasseHandler = request.NmClasseHandler ?? string.Empty,
+            FlAtivo = request.FlAtivo
+        };
+
+        var id = await _repository.InsertAsync(entity);
+        entity.CodRoboTipo = id;
+
+        return MapToResponse(entity);
+    }
+
+    public async Task<bool> UpdateAsync(int id, CreateRoboTipoRequest request)
+    {
+        var entity = await _repository.GetByIdAsync(id);
+        if (entity == null) return false;
+
+        entity.DsRoboTipo = request.DsRoboTipo;
+        entity.DsPortalUrl = request.DsPortalUrl ?? string.Empty;
+        entity.DsPortalNome = request.DsPortalNome ?? string.Empty;
+        entity.NmClasseHandler = request.NmClasseHandler ?? string.Empty;
+        entity.FlAtivo = request.FlAtivo;
+
+        return await _repository.UpdateAsync(entity);
+    }
+
+    public async Task<bool> DeleteAsync(int id)
+    {
+        return await _repository.SoftDeleteAsync(id);
+    }
+
     private static RoboTipoResponse MapToResponse(Entities.RoboTipo entity)
     {
         return new RoboTipoResponse

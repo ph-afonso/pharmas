@@ -65,8 +65,23 @@ public abstract class RoboBase : IRoboAutomation
         try
         {
             _screenshotCount++;
-            var path = await _screenshotManager.CaptureAsync(_page, _screenshotBasePath, _screenshotCount, description, isError);
-            return path;
+            var fullPath = await _screenshotManager.CaptureAsync(_page, _screenshotBasePath, _screenshotCount, description, isError);
+
+            // Registrar screenshot no log com caminho relativo (para o endpoint /v1/screenshots servir)
+            if (!string.IsNullOrEmpty(fullPath) && _executionLogger != null)
+            {
+                var relativePath = string.IsNullOrEmpty(_screenshotBasePath)
+                    ? Path.GetFileName(fullPath)
+                    : _screenshotBasePath + "/" + Path.GetFileName(fullPath);
+
+                await _executionLogger.LogStepAsync(
+                    isError ? LogEtapa.Erro : LogEtapa.Navegacao,
+                    "Screenshot",
+                    description,
+                    screenshotPath: relativePath);
+            }
+
+            return fullPath;
         }
         catch (Exception ex)
         {

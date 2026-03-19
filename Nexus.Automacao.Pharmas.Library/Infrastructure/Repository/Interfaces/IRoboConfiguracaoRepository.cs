@@ -12,4 +12,5 @@ public interface IRoboConfiguracaoRepository
     Task<int> InsertAsync(RoboConfiguracao entity);
     Task<bool> UpdateAsync(RoboConfiguracao entity);
     Task<bool> SetAtivoAsync(int id, bool ativo);
+    Task<bool> SoftDeleteAsync(int id);
 }

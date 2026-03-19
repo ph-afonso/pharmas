@@ -6,4 +6,7 @@ public interface IAgendamentoStatusRepository
 {
     Task<IEnumerable<AgendamentoStatus>> GetAllAsync();
     Task<AgendamentoStatus?> GetByIdAsync(int id);
+    Task InsertAsync(AgendamentoStatus entity);
+    Task<bool> UpdateAsync(AgendamentoStatus entity);
+    Task<bool> SoftDeleteAsync(int id);
 }

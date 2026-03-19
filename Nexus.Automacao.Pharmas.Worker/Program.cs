@@ -36,6 +36,7 @@ builder.Services.AddSerilog();
 // Configuration options
 builder.Services.Configure<WorkerOptions>(builder.Configuration.GetSection(WorkerOptions.SectionName));
 builder.Services.Configure<RetryPolicyOptions>(builder.Configuration.GetSection(RetryPolicyOptions.SectionName));
+builder.Services.Configure<FileCleanupOptions>(builder.Configuration.GetSection(FileCleanupOptions.SectionName));
 
 // Database connection
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
@@ -53,6 +54,7 @@ builder.Services.AddRpaAutomationServices(options =>
 
 // Add Worker services
 builder.Services.AddHostedService<AgendamentoQueueWorker>();
+builder.Services.AddHostedService<FileCleanupWorker>();
 
 // Windows Service support
 builder.Services.AddWindowsService(options =>

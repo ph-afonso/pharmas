@@ -59,7 +59,10 @@ public class RoboConfiguracaoResponse
     public string DsFilialNome { get; set; } = string.Empty;
     public string? DsCnpjFilial { get; set; }
     public string? DsUsuarioPortal { get; set; }
+    public string? DsSenhaPortal { get; set; }
+    public string? DsChaveVault { get; set; }
     public string? DsCdPadrao { get; set; }
+    public string? DsParametrosJson { get; set; }
     public int VlTimeoutSegundos { get; set; }
     public int VlTentativasMax { get; set; }
     public string? DsEmailNotificacao { get; set; }
@@ -82,4 +85,22 @@ public class RoboTipoResponse
     public string DsPortalNome { get; set; } = string.Empty;
     public string NmClasseHandler { get; set; } = string.Empty;
     public bool FlAtivo { get; set; }
+}
+
+/// <summary>
+/// DTO para criacao/atualizacao de tipo de robo
+/// </summary>
+public class CreateRoboTipoRequest
+{
+    [Required]
+    [StringLength(100)]
+    public string DsRoboTipo { get; set; } = string.Empty;
+
+    public string? DsPortalUrl { get; set; }
+
+    public string? DsPortalNome { get; set; }
+
+    public string? NmClasseHandler { get; set; }
+
+    public bool FlAtivo { get; set; } = true;
 }

@@ -36,7 +36,9 @@ public class AgendamentoSolicitacaoRepository : BaseRepository, IAgendamentoSoli
             s.FL_EXCLUIDO AS FlExcluido,
             s.DT_CRIACAO AS DtCriacao,
             s.DT_INICIO_PROCESSAMENTO AS DtInicioProcessamento,
-            s.DT_FIM_PROCESSAMENTO AS DtFimProcessamento
+            s.DT_FIM_PROCESSAMENTO AS DtFimProcessamento,
+            s.COD_USUARIO_CRIACAO AS CodUsuarioCriacao,
+            (SELECT COUNT(*) FROM TB_AGENDAMENTO_ITEM i WHERE i.COD_AGENDAMENTO_SOLICITACAO = s.COD_AGENDAMENTO_SOLICITACAO AND i.FL_EXCLUIDO = 0) AS TotalItems
         FROM TB_AGENDAMENTO_SOLICITACAO s";
 
     public async Task<AgendamentoSolicitacao?> GetByIdAsync(long id)
@@ -176,12 +178,14 @@ public class AgendamentoSolicitacaoRepository : BaseRepository, IAgendamentoSoli
                 COD_ROBO_TIPO, COD_ROBO_CONFIGURACAO, COD_AGENDAMENTO_STATUS,
                 DS_ORIGEM, COD_REFERENCIA_EXTERNA, DT_AGENDAMENTO_SOLICITADO,
                 DS_CD_DESTINO, DS_DOCA, DS_VEICULO, NR_PALETES,
-                DS_PARAMETROS_JSON, NR_TENTATIVA_ATUAL, FL_EXCLUIDO, DT_CRIACAO
+                DS_PARAMETROS_JSON, NR_TENTATIVA_ATUAL, FL_EXCLUIDO, DT_CRIACAO,
+                COD_USUARIO_CRIACAO
             ) VALUES (
                 @CodRoboTipo, @CodRoboConfiguracao, 1,
                 @DsOrigem, @CodReferenciaExterna, @DtAgendamentoSolicitado,
                 @DsCdDestino, @DsDoca, @DsVeiculo, @NrPaletes,
-                @DsParametrosJson, 0, 0, GETDATE()
+                @DsParametrosJson, 0, 0, GETDATE(),
+                @CodUsuarioCriacao
             );
             SELECT CAST(SCOPE_IDENTITY() AS BIGINT);";
 
@@ -258,7 +262,7 @@ public class AgendamentoSolicitacaoRepository : BaseRepository, IAgendamentoSoli
     {
         const string sql = @"
             UPDATE TB_AGENDAMENTO_SOLICITACAO SET
-                COD_AGENDAMENTO_STATUS = 5,
+                COD_AGENDAMENTO_STATUS = 7,
                 DT_FIM_PROCESSAMENTO = GETDATE()
             WHERE COD_AGENDAMENTO_SOLICITACAO = @Id
               AND COD_AGENDAMENTO_STATUS IN (1, 4)

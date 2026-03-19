@@ -1,9 +1,11 @@
 using Nexus.Automacao.Pharmas.MinimalApi.Endpoints.AgendamentoExecucao;
 using Nexus.Automacao.Pharmas.MinimalApi.Endpoints.AgendamentoLog;
 using Nexus.Automacao.Pharmas.MinimalApi.Endpoints.AgendamentoSolicitacao;
+using Nexus.Automacao.Pharmas.MinimalApi.Endpoints.AgendamentoStatus;
 using Nexus.Automacao.Pharmas.MinimalApi.Endpoints.Dashboard;
 using Nexus.Automacao.Pharmas.MinimalApi.Endpoints.RoboConfiguracao;
 using Nexus.Automacao.Pharmas.MinimalApi.Endpoints.RoboTipo;
+using Nexus.Automacao.Pharmas.MinimalApi.Endpoints.Screenshots;
 
 namespace Nexus.Automacao.Pharmas.MinimalApi.Endpoints;
 
@@ -21,11 +23,23 @@ public static class Endpoint
         // RoboTipo endpoints
         GetAllRoboTipoEndpoint.Map(app);
         GetRoboTipoByIdEndpoint.Map(app);
+        CreateRoboTipoEndpoint.Map(app);
+        UpdateRoboTipoEndpoint.Map(app);
+        DeleteRoboTipoEndpoint.Map(app);
 
         // RoboConfiguracao endpoints
         GetAllRoboConfiguracaoEndpoint.Map(app);
         GetRoboConfiguracaoByIdEndpoint.Map(app);
         CreateRoboConfiguracaoEndpoint.Map(app);
+        UpdateRoboConfiguracaoEndpoint.Map(app);
+        DeleteRoboConfiguracaoEndpoint.Map(app);
+
+        // AgendamentoStatus endpoints
+        GetAllAgendamentoStatusEndpoint.Map(app);
+        GetAgendamentoStatusByIdEndpoint.Map(app);
+        CreateAgendamentoStatusEndpoint.Map(app);
+        UpdateAgendamentoStatusEndpoint.Map(app);
+        DeleteAgendamentoStatusEndpoint.Map(app);
 
         // AgendamentoSolicitacao endpoints
         GetAgendamentoSolicitacaoEndpoint.Map(app);
@@ -36,9 +50,13 @@ public static class Endpoint
 
         // AgendamentoExecucao endpoints
         GetAgendamentoExecucaoByIdEndpoint.Map(app);
+        GetAgendamentoExecucaoBySolicitacaoEndpoint.Map(app);
 
         // AgendamentoLog endpoints
         GetAgendamentoLogByExecucaoEndpoint.Map(app);
+
+        // Screenshots endpoints
+        GetScreenshotEndpoint.Map(app);
 
         // Dashboard endpoints
         GetDashboardResumoEndpoint.Map(app);

@@ -131,7 +131,7 @@ public class RaiaRobo : RoboBase
 
             // Etapa 1: Login
             await logger.LogInfoAsync(LogEtapa.Login, "Iniciando", $"Acessando {PortalUrl}");
-            var loginSuccess = await ExecutarLoginAsync(PortalUrl, _config.DsUsuarioPortal!, _config.DsCdPadrao!, ct);
+            var loginSuccess = await ExecutarLoginAsync(PortalUrl, _config.DsUsuarioPortal!, _config.DsSenhaPortal!, ct);
 
             if (!loginSuccess)
             {
@@ -151,7 +151,7 @@ public class RaiaRobo : RoboBase
             var dataAgendamento = solicitacao.DtAgendamentoSolicitado ?? DateTime.Now.AddDays(1);
 
             await PreencherFormularioAsync(
-                solicitacao.DsCdDestino ?? _config.DsCdPadrao!,
+                solicitacao.DsCdDestino ?? _config.DsSenhaPortal!,
                 solicitacao.DsVeiculo ?? "Van",
                 solicitacao.NrPaletes ?? 1,
                 dataAgendamento,

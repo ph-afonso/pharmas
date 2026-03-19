@@ -233,4 +233,17 @@ public class RoboConfiguracaoRepository : BaseRepository, IRoboConfiguracaoRepos
         var rowsAffected = await connection.ExecuteAsync(sql, new { Id = id, Ativo = ativo });
         return rowsAffected > 0;
     }
+
+    public async Task<bool> SoftDeleteAsync(int id)
+    {
+        const string sql = @"
+            UPDATE TB_ROBO_CONFIGURACAO SET
+                FL_EXCLUIDO = 1,
+                DT_ALTERACAO = GETDATE()
+            WHERE COD_ROBO_CONFIGURACAO = @Id AND FL_EXCLUIDO = 0";
+
+        using var connection = CreateConnection();
+        var rowsAffected = await connection.ExecuteAsync(sql, new { Id = id });
+        return rowsAffected > 0;
+    }
 }

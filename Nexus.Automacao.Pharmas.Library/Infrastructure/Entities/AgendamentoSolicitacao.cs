@@ -45,6 +45,9 @@ public class AgendamentoSolicitacao
     public bool FlExcluido { get; set; }
     public int? CodUsuarioCriacao { get; set; }
 
+    // Computed (populated via subquery in paginated queries)
+    public int TotalItems { get; set; }
+
     // Navigation properties
     public RoboTipo? RoboTipo { get; set; }
     public RoboConfiguracao? RoboConfiguracao { get; set; }

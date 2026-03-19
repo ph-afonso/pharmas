@@ -9,4 +9,6 @@ public interface IAgendamentoScreenshotRepository
     Task<IEnumerable<AgendamentoScreenshot>> GetErrosByExecucaoIdAsync(long codExecucao);
     Task<int> GetProximaSequenciaAsync(long codExecucao);
     Task<long> InsertAsync(AgendamentoScreenshot entity);
+    Task<AgendamentoScreenshot?> GetLastByExecucaoIdAsync(long codExecucao);
+    Task InsertOcorrenciaScreenshotAsync(long codExecucao, int nrImpressoConhecimentos, int nrCodOcorrencia, string caminhoArquivo, string descricao);
 }

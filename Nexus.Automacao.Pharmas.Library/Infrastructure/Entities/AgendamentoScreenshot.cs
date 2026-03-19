@@ -22,6 +22,10 @@ public class AgendamentoScreenshot
     public string? DsEtapa { get; set; }
     public bool FlErro { get; set; }
 
+    // Vinculo com ocorrencia
+    public int? NrImpressoConhecimentos { get; set; }
+    public int? NrCodOcorrencia { get; set; }
+
     // Navigation properties
     public AgendamentoExecucao? Execucao { get; set; }
     public AgendamentoLog? Log { get; set; }

@@ -9,7 +9,7 @@ public class AgendamentoItem
     public long CodAgendamentoSolicitacao { get; set; }
 
     // Dados da NFe
-    public string DsChaveNfe { get; set; } = string.Empty;
+    public string? DsChaveNfe { get; set; }
     public string? DsDanfe { get; set; }
     public string? DsSerie { get; set; }
     public int? NrNumeroNfe { get; set; }

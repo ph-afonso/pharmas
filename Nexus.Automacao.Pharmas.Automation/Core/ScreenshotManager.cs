@@ -65,6 +65,20 @@ public class ScreenshotManager
         return Path.Combine(_options.BasePath, relativePath);
     }
 
+    /// <summary>
+    /// Obtem o caminho do ultimo screenshot capturado para uma execucao
+    /// </summary>
+    public string? GetLastScreenshotFile(string basePath)
+    {
+        var directory = Path.Combine(_options.BasePath, basePath);
+        if (!Directory.Exists(directory))
+            return null;
+
+        return Directory.GetFiles(directory, "*.png")
+            .OrderByDescending(f => f)
+            .FirstOrDefault();
+    }
+
     private static string SanitizeFileName(string fileName)
     {
         var invalidChars = Path.GetInvalidFileNameChars();

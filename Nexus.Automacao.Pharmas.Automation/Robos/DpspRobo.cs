@@ -179,7 +179,7 @@ public class DpspRobo : RoboBase
             // Etapa 1: Login via Microsoft Entra ID
             await logger.LogInfoAsync(LogEtapa.Login, "Iniciando", $"Acessando {PortalUrl} (SSO Microsoft)");
 
-            var loginSuccess = await ExecutarLoginAsync(PortalUrl, _config.DsUsuarioPortal!, _config.DsCdPadrao!, ct);
+            var loginSuccess = await ExecutarLoginAsync(PortalUrl, _config.DsUsuarioPortal!, _config.DsSenhaPortal!, ct);
 
             if (!loginSuccess)
             {

@@ -28,8 +28,10 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IDashboardRepository, DashboardRepository>();
         services.AddScoped<INfeProdutoRepository, NfeProdutoRepository>();
         services.AddScoped<IOcorrenciaNewsitexRepository, OcorrenciaNewsitexRepository>();
+        services.AddScoped<IUsuarioNewsitexRepository, UsuarioNewsitexRepository>();
 
         // Services
+        services.AddScoped<IAgendamentoStatusService, AgendamentoStatusService>();
         services.AddScoped<IRoboTipoService, RoboTipoService>();
         services.AddScoped<IRoboConfiguracaoService, RoboConfiguracaoService>();
         services.AddScoped<IAgendamentoSolicitacaoService, AgendamentoSolicitacaoService>();

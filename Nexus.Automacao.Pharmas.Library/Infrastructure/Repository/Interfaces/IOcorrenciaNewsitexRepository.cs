@@ -26,6 +26,17 @@ public interface IOcorrenciaNewsitexRepository
     /// Abre uma ocorrencia tipo 140 via PR_I_TB_OCORRENCIAS_MASSA.
     /// </summary>
     Task AbrirOcorrencia140Async(int identFilial, int nrImpressoConhecimentos, int codUsuario, int codFilial, string observacao);
+
+    /// <summary>
+    /// Obtem o COD_OCORRENCIAS da ultima ocorrencia 140 aberta para o conhecimento.
+    /// </summary>
+    Task<int?> GetCodOcorrencia140AbertaAsync(int nrImpressoConhecimentos, int codFilial);
+
+    /// <summary>
+    /// Vincula um arquivo (screenshot/PDF) a uma ocorrencia via TB_OCORRENCIAS_TRATATIVAS.
+    /// Segue o mesmo padrao do Nexus.AgendamentoDPA.
+    /// </summary>
+    Task VincularAnexoOcorrenciaAsync(int codOcorrencia, string nomeArquivo, byte[] arquivoBytes);
 }
 
 /// <summary>

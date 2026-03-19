@@ -8,4 +8,7 @@ public interface IRoboTipoRepository
     Task<RoboTipo?> GetByIdAsync(int id);
     Task<RoboTipo?> GetByNomeAsync(string nome);
     Task<IEnumerable<RoboTipo>> GetAtivosAsync();
+    Task<int> InsertAsync(RoboTipo entity);
+    Task<bool> UpdateAsync(RoboTipo entity);
+    Task<bool> SoftDeleteAsync(int id);
 }
